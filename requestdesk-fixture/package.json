@@ -1,0 +1,13 @@
+{
+  "name": "requestdesk-fixture",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic local HTTP API for the RequestDesk frontend exercise",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs"
+  }
+}
