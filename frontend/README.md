@@ -1,23 +1,18 @@
-# RequestDesk Frontend
+# RequestDesk
 
-A Persian, right-to-left interface for reviewing support requests and recording internal handling notes. This delivery covers **Stage 1: Preparation**.
+A Persian, right-to-left request-handling interface built with React, TypeScript, Tailwind, TanStack Query, Axios, Zod, React Hook Form, and Lucide. The request workspace is lazy-loaded through `React.lazy` and `Suspense`.
 
-## Requirements
+## Environment and local execution
 
-- Node.js 22 or newer (verified with 24.22.3).
-- pnpm 11.25.0.
+Verified with Node.js **24.22.3** and pnpm **11.25.0**. Use Node 24 as specified by `.nvmrc`; the frontend test dependencies require Node 22.22.2+, 24.15+, or 26+. The supplied service requires no installation.
 
-## Getting started
-
-Start the supplied API in a terminal from the project root:
+From the project root, start the API in terminal one:
 
 ```sh
 node requestdesk-fixture/server.mjs
 ```
 
-The service runs at <http://127.0.0.1:4177>. Its home page includes a button to reset the test data. Keep this terminal open.
-
-In another terminal, from the project root:
+In terminal two:
 
 ```sh
 cd frontend
@@ -25,86 +20,60 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the URL printed by Vite, usually <http://localhost:5173>. The header displays the API connection status and offers a manual retry when the service is unavailable.
+Open the URL printed by Vite, usually <http://localhost:5173>. Requests use `/api`, proxied by Vite to <http://127.0.0.1:4177>. No environment file is needed. To use a different address, copy `.env.example` to `.env.local`, set `VITE_API_BASE_URL` to the full service address including `/api`, and restart Vite. Client-side environment variables must not contain secrets.
 
-## Stack
+The local font is bundled and needs no CDN. The supplied API and seed data are unchanged. See the [service README](../requestdesk-fixture/README.md) for its port configuration.
 
-| Tool                 | Purpose                                          |
-| -------------------- | ------------------------------------------------ |
-| React and TypeScript | Typed components and application structure       |
-| Vite                 | Development server and production build          |
-| Tailwind CSS         | Responsive styling and RTL layout                |
-| TanStack Query       | Server-state management and request cancellation |
-| Axios                | HTTP client and request timeout                  |
-| Zod                  | API response and form validation                 |
-| React Hook Form      | Form registration with `zodResolver`             |
-| Lucide React         | UI icons through named imports                   |
-| Prettier             | Consistent source formatting                     |
+## Checks and reset
 
-Vazirmatn is bundled locally through Fontsource, so the application does not fetch its font from a CDN.
+Run from `frontend`:
 
-## Stage 1 scope
-
-- Responsive Persian interface with document-level `lang="fa"` and `dir="rtl"`.
-- Layout placeholders for the request list, request details, and handling form.
-- A real `GET /api/health` check through Axios and TanStack Query, with Zod response validation, cancellation, timeout, and manual retry.
-- A disabled form scaffold connected to React Hook Form and a Zod resolver.
-- A strict handling schema accepting only `status` and `reply`. Resolved requests require a nonblank note; notes are limited to 2,000 JavaScript string code units. Valid note text retains its original whitespace.
-- Lazy-loaded request workspace using `React.lazy` and `Suspense`, producing a separate JavaScript chunk.
-- Automatic query and mutation retries disabled so errors remain visible until the user retries explicitly.
-
-Fetching request records, selecting requests, editing notes, saving changes, and the main frontend behavioral test belong to Stage 2. The current form is intentionally disabled and sends no `PATCH` requests. The supplied API and seed data remain unchanged.
-
-## API configuration
-
-The default base URL is `/api`. Vite proxies these requests to `http://127.0.0.1:4177` in development and local preview.
-
-To use another service address, copy `.env.example` to `.env.local`, set the full API base URL including `/api`, and restart Vite:
-
-```dotenv
-VITE_API_BASE_URL=http://127.0.0.1:4177/api
+```sh
+pnpm test
+pnpm typecheck
+pnpm format:check
+pnpm build
 ```
 
-No environment file is required for the default setup. Variables prefixed with `VITE_` are included in the client bundle; never put secrets in them. See the [supplied service documentation](../requestdesk-fixture/README.md) for its port configuration and reset behavior.
+`pnpm test:watch` runs interactive frontend tests; `pnpm format` formats frontend sources; `pnpm preview` serves an existing build. `pnpm lint` is also available. Formatting excludes generated files, dependencies, and the lockfile.
 
-## Commands
-
-Run these commands from `frontend`:
-
-| Command             | Purpose                                    |
-| ------------------- | ------------------------------------------ |
-| `pnpm dev`          | Start the development server               |
-| `pnpm format`       | Format frontend files with Prettier        |
-| `pnpm format:check` | Check formatting without changing files    |
-| `pnpm typecheck`    | Check TypeScript types                     |
-| `pnpm lint`         | Run ESLint                                 |
-| `pnpm build`        | Check types and build to `dist/`           |
-| `pnpm preview`      | Serve an existing production build locally |
-
-Prettier ignores dependencies, build output, coverage, TypeScript build metadata, and the pnpm lockfile. It does not format or modify the supplied API folder.
-
-The supplied service tests can be run from the project root:
+Run the supplied API test separately from the project root:
 
 ```sh
 node --test requestdesk-fixture/server.test.mjs
 ```
 
-These verify the supplied service contract and do not replace the frontend behavioral test planned for Stage 2.
+To repeat scenarios, wait for pending requests to finish, open <http://127.0.0.1:4177>, click **Reset**, and refresh the frontend. Restarting the service also resets its in-memory records and re-arms the first valid save failure. Successful saves survive browser refresh while that service process remains running. Unsaved drafts are held per request in browser memory and do not survive refresh; the browser warns before leaving with a draft. `reply` is an internal handling note and never sends a message to a customer.
 
-## Source layout
+## Core submission and time
 
-```text
-src/
-  components/           Application header, API status, and skeleton primitives
-  features/requests/    Lazy-loaded workspace, form scaffold, and handling schema
-  lib/                  Axios client and TanStack Query configuration
-  App.tsx               Application shell and Suspense boundary
-  main.tsx              Entry point and QueryClientProvider
-  index.css             Tailwind, local font, and shared styles
-```
+Identify the final core commit using the `core-submission` tag after committing this delivery. The tag has not been created or pushed by the assistant. No optional extension is included.
 
-## Verification
+Approximate assisted-session time: preparation **25 minutes** including revisions; implementation **10–15 minutes**. Candidate review and rehearsal time is not included; use your own total elapsed times when submitting.
 
-Formatting checks, TypeScript checks, the production build, and the supplied service test passed. Direct API checks covered health, the six request summaries, and reset. Additional checks covered validation boundaries, whitespace preservation, and disabled automatic retries.
+## Self-assessment
 
-The RTL layout and connection-error state were inspected in the preview browser. A successful connection between that browser and the local API was not verified in the execution environment. Mobile visual verification has not been performed.
+“Done” below means implemented with the stated verification; it does not imply that every scenario was manually run in the preview browser.
+
+| Scenario                          | Status  | Evidence or remaining limitation                                                                                                                                                             |
+| --------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S01: Start and read               | Done    | Component test checks all six requests, no-selection state, selected ID, and detail loading.                                                                                                 |
+| S02: Out-of-order responses       | Done    | A delayed first response cannot replace the latest selection; queries are keyed by ID and use cancellation.                                                                                  |
+| S03: Valid input                  | Done    | UI test rejects blank and whitespace-only resolved notes and caps input at 2,000 code units. Zod also validates the outgoing payload.                                                        |
+| S04: Failure, double click, retry | Done    | Component test verifies one pending PATCH, preserved note/status after 503, no false success, and an explicit retry with the same payload.                                                   |
+| S05: Leave a draft                | Done    | Component test switches between requests and restores the correct draft and status without leaking them to another form.                                                                     |
+| S06: Confirmed persistence        | Done    | Integration test renders the UI against the unmodified real API, saves, remounts with a fresh query cache, and reads the confirmed data.                                                     |
+| S07: Connection loss and recovery | Done    | Component test simulates an unavailable API, verifies an explicit error, then recovers through the UI retry button. A live service stop/restart in the preview browser remains unverified.   |
+| S08: Keyboard and 390px layout    | Partial | A keyboard-only component test selects, edits, changes status, and submits. Responsive single-column styling is implemented, but the full 390px browser flow has not been visually verified. |
+
+The preview browser displayed the actual RTL application and its read-error state. It could not reach the separately running local service in this execution environment, so a successful full browser flow is not claimed.
+
+## Decision, evidence, and next improvement
+
+Selection stays available during detail loading. During a save, editing and switching requests are temporarily disabled, with an explanation. A synchronous submission guard prevents duplicate operations before React rerenders. Drafts are stored separately by request ID; only a successful server response updates the saved detail and list status. Automatic retries are disabled. Reads already in flight are cancelled before saving so an old read cannot overwrite the confirmed result.
+
+Verification: **9 frontend tests passed**, including the real-service integration test and a regression test for a stale refresh arriving after save. TypeScript, production build, Prettier checks, and the supplied API contract test passed. These tests detect wrong-request rendering, lost drafts, duplicate submissions, false success, and stale data replacing a confirmed save.
+
+First improvement: complete the manual 390px browser check and add a browser regression test for the complete workflow.
+
+An AI coding assistant helped implement the interface, asynchronous behavior, tests, and documentation. The result was checked through the commands above, including tests against the unchanged supplied service; the browser verification limit is documented explicitly.

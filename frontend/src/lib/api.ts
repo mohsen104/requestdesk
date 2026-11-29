@@ -8,7 +8,6 @@ export const api = axios.create({
 
 const healthSchema = z.object({ ok: z.literal(true) })
 
-// Preparation only: the supplied service remains the source of truth.
 export async function checkApiConnection(signal: AbortSignal) {
   const { data } = await api.get<unknown>('/health', { signal })
   return healthSchema.parse(data)

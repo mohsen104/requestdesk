@@ -22,7 +22,7 @@ export default function App() {
             </p>
           </div>
           <span className="rounded-lg bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800">
-            مرحلهٔ اول · آماده‌سازی
+            یادداشت داخلی · رسیدگی به درخواست‌ها
           </span>
         </div>
         <Suspense
